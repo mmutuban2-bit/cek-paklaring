@@ -24,7 +24,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;margin:0;padding:14
 <p class="hint" id="p" style="margin:16px 0 0"></p></div></main>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
 <script>
-const PUB={"kty":"EC","crv":"P-256","x":"bsg2Lgn0MmK0EXVtfXC4jm1fTwWGXRYtOn91qSs-nSE","y":"MxyDqQ9xFqST39kyqUQSet1GsukkAsLHtzbQvaj42bs"};
+const PUBS=[{"kty":"EC","crv":"P-256","x":"bsg2Lgn0MmK0EXVtfXC4jm1fTwWGXRYtOn91qSs-nSE","y":"MxyDqQ9xFqST39kyqUQSet1GsukkAsLHtzbQvaj42bs"},{"kty":"EC","crv":"P-256","x":"o6zkSoy5kocpMhfRxQhK-oQ7xc6kU3T2ptkWw9df6oM","y":"wH1kf1ht8DtfOR0qmWiOEdNgs5Od0EUizbI3Eduby2A"}];
 const INDEX={"4d8a85bb509f986ecc21eacf59b16066":{"iv":"AYsChiZJeXkj4uSZ","ct":"hx5SeDIIn2KHgu9pSr2kw4v_EHeFOD32cgwx7dDABSEzc-dH0XAZfm0dvAzsuVddGSWQyUZOq3Iggf9av9-ALOclfbYhBnkfaLXtAu6OXwFPGmy0Y8Z183HrGzdDOCRcnnnDjPVTnHYCLLRaihsU3uyy9PUGnoPcCNfbQECSXZloSeV4qsA1soZOmzeVsvo-b_tNcznfi2ZDLbChCxelzQjl5ZNdEj9E1yuiYehzUN8-LO9f5hw9WtHOJB395aUI-bS9VnsvJk-XUL9epcHlesrlj6kPNRsay--ty09MgxV7F5o8Jh9OroUDTBR4OzOzoQnswe9Ecx1uZTR8UWqgPvxM99wq4AK92LMu-_IgM9UpJcjEdNybRt2Armh9NpuNKiAozsf5zA"},"c036bdc51270bc111a8e275f6fd6b9dd":{"iv":"4NlAWqWUu_yI4fsg","ct":"Cai3_feD5HNeqawR18ckvLXxvyPd4cwzHutDV6sMZn4i2xb_veWzP2olXn0rz6rmyDCzqjHSP49qMitBzDWOAqezNg7N9PgpmHB2G3GJpQYFP-CU3EQ9r3KTDHb7NlBxJ7QmveBlWgI8OI3ZdDkkxL2CPT_-4uKUF33Vm9VRsBrPsW2dY4kmoo6zI22CXL7GI253cDMgKSkKWD-IsSFOOPFr6G2wulkeOJZ8R4M3PKEIgAXKHjzpPD0hT980rNPm2L4fyAqJ7Uwn5GtxtypmJ9kPiEMaUG9V56kFY6iqbEQvH8HE2HPJKWA0fBmLdG2qstfu4zrWSATAV69j7D93peYATtClrDRL9m5G-CuUIU9-4Kp8sn1GDWFbOyNcEJB379SdKzE"}};
 const $=i=>document.getElementById(i),E=new TextEncoder(),D=new TextDecoder(),S=crypto.subtle;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -40,8 +40,8 @@ async function token(t){
  const a=t.split(".");if(a.length!==2)return null;let p,ok=false;
  try{p=D.decode(un(a[0]))}catch(x){return null}
  const f=p.split("|");if(f[0]!=="PK1"||f.length<10)return null;
- try{const k=await S.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
- ok=await S.verify({name:"ECDSA",hash:"SHA-256"},k,un(a[1]),E.encode(p))}catch(x){}
+ for(const P of PUBS)try{const k=await S.importKey("jwk",P,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ if(await S.verify({name:"ECDSA",hash:"SHA-256"},k,un(a[1]),E.encode(p))){ok=true;break}}catch(x){}
  return{ok:ok,f:f}}
 function show(c,h,n,m,d){$("r").innerHTML='<div class="res"><div class="top '+c+'"><b>'+h+"</b>"+(n?'<span class="nm">'+esc(n)+"</span>":"")+m+"</div>"+(d||"")+"</div>"}
 function ext(s){s=String(s||"").trim();const m=s.match(/TTD digital:\s*(\S+)/);if(m)return m[1];const h=s.indexOf("#");if(h>=0)s=s.slice(h+1);return s.replace(/\s+/g,"")}
@@ -69,6 +69,6 @@ $("cam").onclick=async()=>{if(st)return stop();const v=$("v");
  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(x){return show("warn","KAMERA TIDAK BISA DIBUKA","","Pakai tombol Unggah foto QR.")}
  v.srcObject=st;v.hidden=false;await v.play();$("cam").textContent="Hentikan kamera";
  const go=()=>{if(!st)return;const d=v.videoWidth&&scan(v,v.videoWidth,v.videoHeight);if(d){stop();$("c").value=d;cek(d)}else setTimeout(go,150)};go()};
-S.digest("SHA-256",E.encode(PUB.x+"."+PUB.y)).then(b=>{$("p").textContent="ID kunci publik PT MMU: "+hex(b).slice(0,8).toUpperCase()});
+Promise.all(PUBS.map(P=>S.digest("SHA-256",E.encode(P.x+"."+P.y)))).then(l=>{$("p").textContent="ID kunci publik PT MMU: "+l.map(b=>hex(b).slice(0,8).toUpperCase()).join(", ")});
 const buka=()=>{const t=ext(location.hash);if(t){$("c").value=t;cek(t)}};addEventListener("hashchange",buka);buka();
 </script></body></html>
