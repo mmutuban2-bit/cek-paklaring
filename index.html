@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Cek Paklaring PT MMU</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#1c2b39;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header{background:#0c2f57;color:#fff;padding:16px;border-bottom:4px solid #d9a441;text-align:center}
+header b{display:block;font-size:19px;letter-spacing:.03em}header span{font-size:14px;color:#d5e0ec}
+main{max-width:620px;margin:20px auto;padding:0 14px}.card{background:#fff;border:1px solid #d3dce5;border-radius:12px;padding:20px}
+h1{font-size:21px;margin:0 0 6px}.hint{color:#51606e;font-size:14px;margin:0 0 14px}
+form{display:flex;gap:8px}input[type=text]{flex:1;min-width:0;font:16px monospace;padding:11px;border:1px solid #9fb0c0;border-radius:8px}
+button,.btn{font:600 15px system-ui,Arial,sans-serif;padding:11px 16px;border-radius:8px;border:1px solid #9fb0c0;background:#fff;color:#0c2f57;cursor:pointer}
+.go{background:#0c2f57;color:#fff;border-color:#0c2f57}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+video{width:100%;max-height:340px;margin-top:12px;border-radius:8px;background:#000}[hidden]{display:none!important}
+.res{margin-top:16px;border:1px solid #d3dce5;border-radius:10px;overflow:hidden}.top{padding:14px 16px;color:#fff}.top b{display:block;font-size:17px}
+.ok{background:#14693a}.bad{background:#a32020}.warn{background:#805300}.nm{display:block;font-size:21px;font-weight:700;margin:4px 0}
+dl{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;margin:0;padding:14px 16px;font-size:15px}dt{color:#51606e}dd{margin:0;overflow-wrap:anywhere}
+</style></head><body>
+<header><b>PT MEISO MITRA UTAMA</b><span>Halaman resmi cek keaslian paklaring</span></header>
+<main><div class="card"><h1>Cek keaslian paklaring</h1>
+<p class="hint">Scan QR pada surat, unggah foto QR, atau ketik kode di bawah barcode. Tidak perlu login.</p>
+<form id="f"><input type="text" id="c" aria-label="Kode atau isi QR" placeholder="PK-XXXX-XXXX-XXXX" autocomplete="off"><button class="go">Cek</button></form>
+<div class="row"><button type="button" id="cam">Scan pakai kamera</button><label class="btn" for="q">Unggah foto QR</label><input type="file" id="q" accept="image/*" hidden></div>
+<video id="v" playsinline muted hidden></video><div id="r" aria-live="polite"></div>
+<p class="hint" id="p" style="margin:16px 0 0"></p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+<script>
+const PUB={"kty":"EC","crv":"P-256","x":"bsg2Lgn0MmK0EXVtfXC4jm1fTwWGXRYtOn91qSs-nSE","y":"MxyDqQ9xFqST39kyqUQSet1GsukkAsLHtzbQvaj42bs"};
+const INDEX={"4d8a85bb509f986ecc21eacf59b16066":{"iv":"AYsChiZJeXkj4uSZ","ct":"hx5SeDIIn2KHgu9pSr2kw4v_EHeFOD32cgwx7dDABSEzc-dH0XAZfm0dvAzsuVddGSWQyUZOq3Iggf9av9-ALOclfbYhBnkfaLXtAu6OXwFPGmy0Y8Z183HrGzdDOCRcnnnDjPVTnHYCLLRaihsU3uyy9PUGnoPcCNfbQECSXZloSeV4qsA1soZOmzeVsvo-b_tNcznfi2ZDLbChCxelzQjl5ZNdEj9E1yuiYehzUN8-LO9f5hw9WtHOJB395aUI-bS9VnsvJk-XUL9epcHlesrlj6kPNRsay--ty09MgxV7F5o8Jh9OroUDTBR4OzOzoQnswe9Ecx1uZTR8UWqgPvxM99wq4AK92LMu-_IgM9UpJcjEdNybRt2Armh9NpuNKiAozsf5zA"},"c036bdc51270bc111a8e275f6fd6b9dd":{"iv":"4NlAWqWUu_yI4fsg","ct":"Cai3_feD5HNeqawR18ckvLXxvyPd4cwzHutDV6sMZn4i2xb_veWzP2olXn0rz6rmyDCzqjHSP49qMitBzDWOAqezNg7N9PgpmHB2G3GJpQYFP-CU3EQ9r3KTDHb7NlBxJ7QmveBlWgI8OI3ZdDkkxL2CPT_-4uKUF33Vm9VRsBrPsW2dY4kmoo6zI22CXL7GI253cDMgKSkKWD-IsSFOOPFr6G2wulkeOJZ8R4M3PKEIgAXKHjzpPD0hT980rNPm2L4fyAqJ7Uwn5GtxtypmJ9kPiEMaUG9V56kFY6iqbEQvH8HE2HPJKWA0fBmLdG2qstfu4zrWSATAV69j7D93peYATtClrDRL9m5G-CuUIU9-4Kp8sn1GDWFbOyNcEJB379SdKzE"}};
+const $=i=>document.getElementById(i),E=new TextEncoder(),D=new TextDecoder(),S=crypto.subtle;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const un=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const BLN="Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split(" ");
+const tgl=s=>{if(!s)return"";const a=s.split("-").map(Number);return a[2]+" "+BLN[a[1]-1]+" "+a[0]};
+async function lookup(k){
+ const e=INDEX[hex(await S.digest("SHA-256",E.encode("PKMMU-id|"+k))).slice(0,32)];if(!e)return null;
+ try{const key=await S.importKey("raw",await S.digest("SHA-256",E.encode("PKMMU-key|"+k)),"AES-GCM",false,["decrypt"]);
+ return JSON.parse(D.decode(await S.decrypt({name:"AES-GCM",iv:un(e.iv)},key,un(e.ct))))}catch(x){return null}}
+async function token(t){
+ const a=t.split(".");if(a.length!==2)return null;let p,ok=false;
+ try{p=D.decode(un(a[0]))}catch(x){return null}
+ const f=p.split("|");if(f[0]!=="PK1"||f.length<10)return null;
+ try{const k=await S.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ ok=await S.verify({name:"ECDSA",hash:"SHA-256"},k,un(a[1]),E.encode(p))}catch(x){}
+ return{ok:ok,f:f}}
+function show(c,h,n,m,d){$("r").innerHTML='<div class="res"><div class="top '+c+'"><b>'+h+"</b>"+(n?'<span class="nm">'+esc(n)+"</span>":"")+m+"</div>"+(d||"")+"</div>"}
+function ext(s){s=String(s||"").trim();const m=s.match(/TTD digital:\s*(\S+)/);if(m)return m[1];const h=s.indexOf("#");if(h>=0)s=s.slice(h+1);return s.replace(/\s+/g,"")}
+async function cek(raw){
+ let t=ext(raw);if(!t){$("r").innerHTML="";return}
+ if(/^PK-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/i.test(t)){
+  const k=t.toUpperCase().replace(/^PK-?/,"").replace(/-/g,""),kode="PK-"+k.slice(0,4)+"-"+k.slice(4,8)+"-"+k.slice(8);
+  $("c").value=kode;const i=await lookup(kode);
+  if(!i)return show("warn","KODE BELUM ADA DI DAFTAR","","Kode "+esc(kode)+" tidak ditemukan. Scan QR pada surat untuk memastikan, karena surat yang baru terbit mungkin belum masuk daftar kode.");
+  t=i.t}
+ const x=await token(t);
+ if(!x)return show("bad","QR TIDAK DIKENALI","","Isi QR ini bukan paklaring PT Meiso Mitra Utama. Surat patut diduga palsu.");
+ if(!x.ok)return show("bad","TANDA TANGAN DIGITAL TIDAK SAH","","Data di QR ini sudah diubah atau tidak dibuat oleh PT Meiso Mitra Utama. Surat patut diduga palsu.");
+ const f=x.f,s=await lookup(f[1]);let c="ok",h="ASLI · TANDA TANGAN DIGITAL SAH",m="Cocokkan data di bawah dengan surat yang Anda pegang. Jika ada yang berbeda, surat tersebut telah diubah.";
+ if(s&&s.s==="dicabut"){c="bad";h="SAH · TETAPI SUDAH DICABUT";m="Paklaring ini sudah dicabut perusahaan. Alasan: "+esc(s.a||"-")}
+ else if(s&&s.r>Number(f[8])){c="warn";h="SAH · VERSI LAMA";m="Surat ini sudah direvisi. Yang berlaku hanya cetakan Rev. "+esc(s.r)+"."}
+ const R=[["Kode",f[1]],["Nomor surat",f[2]],["Nama",f[3]],["Jabatan",f[4]],["Periode kerja",tgl(f[5])+" – "+tgl(f[6])],["Tanggal surat",tgl(f[7])],["Penandatangan",f[9]],["Revisi","Rev. "+(f[8]||0)]];
+ show(c,h,f[3].toUpperCase(),m,"<dl>"+R.map(a=>"<dt>"+a[0]+"</dt><dd>"+esc(a[1])+"</dd>").join("")+"</dl>")}
+$("f").onsubmit=e=>{e.preventDefault();cek($("c").value)};
+const scan=(s,w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(s,0,0,w,h);const q=jsQR(g.getImageData(0,0,w,h).data,w,h);return q&&q.data};
+$("q").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const i=new Image();i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),d=scan(i,Math.round(i.width*s),Math.round(i.height*s));
+ if(d){$("c").value=d;cek(d)}else show("warn","QR TIDAK TERBACA","","Foto lebih dekat, lurus, dan terang.")};i.src=URL.createObjectURL(f)};
+let st=null;const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null;$("v").hidden=true;$("cam").textContent="Scan pakai kamera"};
+$("cam").onclick=async()=>{if(st)return stop();const v=$("v");
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(x){return show("warn","KAMERA TIDAK BISA DIBUKA","","Pakai tombol Unggah foto QR.")}
+ v.srcObject=st;v.hidden=false;await v.play();$("cam").textContent="Hentikan kamera";
+ const go=()=>{if(!st)return;const d=v.videoWidth&&scan(v,v.videoWidth,v.videoHeight);if(d){stop();$("c").value=d;cek(d)}else setTimeout(go,150)};go()};
+S.digest("SHA-256",E.encode(PUB.x+"."+PUB.y)).then(b=>{$("p").textContent="ID kunci publik PT MMU: "+hex(b).slice(0,8).toUpperCase()});
+const buka=()=>{const t=ext(location.hash);if(t){$("c").value=t;cek(t)}};addEventListener("hashchange",buka);buka();
+</script></body></html>
